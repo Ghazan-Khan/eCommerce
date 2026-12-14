@@ -1,0 +1,84 @@
+"use client";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+
+type User = { id: string; name: string; email: string; role: string } | null;
+
+export default function AccountPage() {
+  const [user, setUser] = useState<User>(null);
+  const [mode, setMode] = useState<"login"|"register">("login");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [form, setForm] = useState({ name: "", email: "", password: "" });
+  const router = useRouter();
+
+  useEffect(() => {
+    fetch("/api/auth/me").then(r=>r.json()).then(d=>{ setUser(d.user); setLoading(false); }).catch(()=>setLoading(false));
+  }, []);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault(); setError("");
+    const url = mode === "login" ? "/api/auth/login" : "/api/auth/register";
+    const res = await fetch(url, { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(form) });
+    const data = await res.json();
+    if (!res.ok) { setError(data.error || "Something went wrong."); return; }
+    const me = await fetch("/api/auth/me").then(r=>r.json());
+    setUser(me.user);
+    if (me.user?.role === "ADMIN") router.push("/admin");
+  };
+
+  const logout = async () => { await fetch("/api/auth/logout", {method:"POST"}); setUser(null); };
+
+  if (loading) return <div className="container-shell py-16 text-muted">Loading...</div>;
+
+  if (user) {
+    return (
+      <div className="container-shell py-10 md:py-14">
+        <p className="eyebrow mb-3">Account</p>
+        <h1 className="section-title mb-6">Welcome, {user.name.split(" ")[0]}</h1>
+        <div className="grid md:grid-cols-2 gap-6 max-w-3xl">
+          <div className="surface p-6">
+            <h2 className="font-semibold mb-3">Account details</h2>
+            <p className="text-sm text-muted">Name</p><p className="mb-3">{user.name}</p>
+            <p className="text-sm text-muted">Email</p><p className="mb-4">{user.email}</p>
+            <div className="flex gap-3 flex-wrap">
+              {user.role === "ADMIN" && <Link href="/admin" className="btn btn-primary">Open admin dashboard</Link>}
+              <button onClick={logout} className="btn btn-secondary">Sign out</button>
+            </div>
+          </div>
+          <div className="surface p-6">
+            <h2 className="font-semibold mb-3">Orders</h2>
+            <p className="text-muted text-sm mb-4">Track your orders and view order history.</p>
+            <Link href="/order-tracking" className="btn btn-secondary">Track an order</Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="container-shell py-10 md:py-14">
+      <div className="max-w-md mx-auto">
+        <p className="eyebrow mb-3">Account</p>
+        <h1 className="section-title mb-2">{mode === "login" ? "Sign in" : "Create account"}</h1>
+        <p className="text-muted mb-8">{mode === "login" ? "Access your account and orders." : "Create an account for a faster checkout."}</p>
+        <form onSubmit={submit} className="surface p-6 space-y-4">
+          {mode === "register" && (
+            <div><label className="label" htmlFor="name">Full name</label><input id="name" className="input" required value={form.name} onChange={e=>setForm({...form,name:e.target.value})} /></div>
+          )}
+          <div><label className="label" htmlFor="email">Email</label><input id="email" type="email" className="input" required value={form.email} onChange={e=>setForm({...form,email:e.target.value})} /></div>
+          <div><label className="label" htmlFor="password">Password</label><input id="password" type="password" className="input" required minLength={8} value={form.password} onChange={e=>setForm({...form,password:e.target.value})} /><p className="text-xs text-muted mt-1">Minimum 8 characters.</p></div>
+          {error && <p className="text-sm text-red-300 bg-red-500/10 border border-red-500/20 rounded-lg p-3">{error}</p>}
+          <button type="submit" className="btn btn-primary w-full">{mode === "login" ? "Sign in" : "Create account"}</button>
+        </form>
+        <p className="text-sm text-muted mt-5 text-center">
+          {mode === "login" ? "No account? " : "Already have an account? "}
+          <button onClick={()=>{setMode(mode==="login"?"register":"login"); setError("");}} className="text-accent-2 hover:text-accent underline">
+            {mode === "login" ? "Create one" : "Sign in"}
+          </button>
+        </p>
+      </div>
+    </div>
+  );
+}
