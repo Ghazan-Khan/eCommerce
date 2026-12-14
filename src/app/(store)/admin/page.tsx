@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { formatPrice } from "@/lib/site";
+import { OrderStatusSelect } from "@/components/admin/OrderStatusSelect";
 
 export const dynamic = "force-dynamic";
 
@@ -28,7 +29,9 @@ export default async function AdminPage() {
           <p className="text-muted mt-2">Manage products, orders, and store content. Signed in as {user.email}.</p>
         </div>
         <div className="flex gap-3">
-          <Link href="/admin/products" className="btn btn-primary">Manage products</Link>
+          <Link href="/admin/orders" className="btn btn-primary">Manage orders</Link>
+          <Link href="/admin/products" className="btn btn-secondary">Products</Link>
+          <Link href="/admin/messages" className="btn btn-secondary">Messages</Link>
           <Link href="/shop" className="btn btn-secondary">View store</Link>
         </div>
       </div>
@@ -55,15 +58,15 @@ export default async function AdminPage() {
           {recentOrders.length === 0 ? <p className="text-muted text-sm">No orders yet.</p> : (
             <table className="w-full text-sm">
               <thead><tr className="text-left text-muted border-b border-line">
-                <th className="py-2 pr-3 font-medium">Order</th><th className="py-2 pr-3 font-medium">Customer</th><th className="py-2 pr-3 font-medium">Total</th><th className="py-2 pr-3 font-medium">Status</th>
+                <th className="py-2 pr-3 font-medium">Order</th><th className="py-2 pr-3 font-medium">Customer</th><th className="py-2 pr-3 font-medium">Total</th><th className="py-2 font-medium">Status</th>
               </tr></thead>
               <tbody>
                 {recentOrders.map((o) => (
                   <tr key={o.id} className="border-b border-line last:border-0">
-                    <td className="py-3 pr-3 font-medium">{o.orderNumber}</td>
-                    <td className="py-3 pr-3 text-muted">{o.customerName}</td>
+                    <td className="py-3 pr-3 font-medium">{o.orderNumber}<div className="text-xs text-muted font-normal">{new Date(o.createdAt).toLocaleDateString()}</div></td>
+                    <td className="py-3 pr-3 text-muted">{o.customerName}<div className="text-xs">{o.email}</div></td>
                     <td className="py-3 pr-3">{formatPrice(o.total)}</td>
-                    <td className="py-3 pr-3"><span className="badge badge-muted">{o.status}</span></td>
+                    <td className="py-3"><OrderStatusSelect orderNumber={o.orderNumber} current={o.status} /></td>
                   </tr>
                 ))}
               </tbody>
@@ -94,8 +97,8 @@ export default async function AdminPage() {
       </div>
 
       <div className="mt-8 surface p-6">
-        <h2 className="font-semibold text-lg mb-2">Admin capabilities (foundation)</h2>
-        <p className="text-muted text-sm leading-relaxed max-w-3xl">This dashboard provides secure admin access, order visibility, and product inventory visibility backed by the database. The schema also supports categories, coupons, reviews, blog posts, and supplier fields for future management screens and integrations. For production, extend with full CRUD forms and role-audited actions.</p>
+        <h2 className="font-semibold text-lg mb-2">Admin capabilities</h2>
+        <p className="text-muted text-sm leading-relaxed max-w-3xl">This dashboard provides secure admin access, order visibility, status updates, and product inventory visibility backed by the database. The schema also supports categories, coupons, reviews, blog posts, contact messages, and supplier fields for future management screens and integrations. Supplier cost fields remain admin-only.</p>
       </div>
     </div>
   );

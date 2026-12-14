@@ -2,11 +2,14 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { formatPrice } from "@/lib/site";
 
 type User = { id: string; name: string; email: string; role: string } | null;
+type Order = { orderNumber: string; status: string; paymentStatus: string; total: number; currency: string; createdAt: string; items: {name:string;quantity:number;price:number}[] };
 
 export default function AccountPage() {
   const [user, setUser] = useState<User>(null);
+  const [orders, setOrders] = useState<Order[]>([]);
   const [mode, setMode] = useState<"login"|"register">("login");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -14,7 +17,16 @@ export default function AccountPage() {
   const router = useRouter();
 
   useEffect(() => {
-    fetch("/api/auth/me").then(r=>r.json()).then(d=>{ setUser(d.user); setLoading(false); }).catch(()=>setLoading(false));
+    (async () => {
+      try {
+        const me = await fetch("/api/auth/me").then(r=>r.json());
+        setUser(me.user);
+        if (me.user) {
+          const o = await fetch("/api/account/orders").then(r=>r.json());
+          setOrders(o.orders || []);
+        }
+      } finally { setLoading(false); }
+    })();
   }, []);
 
   const submit = async (e: React.FormEvent) => {
@@ -25,10 +37,12 @@ export default function AccountPage() {
     if (!res.ok) { setError(data.error || "Something went wrong."); return; }
     const me = await fetch("/api/auth/me").then(r=>r.json());
     setUser(me.user);
+    const o = await fetch("/api/account/orders").then(r=>r.json());
+    setOrders(o.orders || []);
     if (me.user?.role === "ADMIN") router.push("/admin");
   };
 
-  const logout = async () => { await fetch("/api/auth/logout", {method:"POST"}); setUser(null); };
+  const logout = async () => { await fetch("/api/auth/logout", {method:"POST"}); setUser(null); setOrders([]); };
 
   if (loading) return <div className="container-shell py-16 text-muted">Loading...</div>;
 
@@ -37,8 +51,8 @@ export default function AccountPage() {
       <div className="container-shell py-10 md:py-14">
         <p className="eyebrow mb-3">Account</p>
         <h1 className="section-title mb-6">Welcome, {user.name.split(" ")[0]}</h1>
-        <div className="grid md:grid-cols-2 gap-6 max-w-3xl">
-          <div className="surface p-6">
+        <div className="grid lg:grid-cols-[340px_1fr] gap-6">
+          <div className="surface p-6 h-fit">
             <h2 className="font-semibold mb-3">Account details</h2>
             <p className="text-sm text-muted">Name</p><p className="mb-3">{user.name}</p>
             <p className="text-sm text-muted">Email</p><p className="mb-4">{user.email}</p>
@@ -47,10 +61,30 @@ export default function AccountPage() {
               <button onClick={logout} className="btn btn-secondary">Sign out</button>
             </div>
           </div>
-          <div className="surface p-6">
-            <h2 className="font-semibold mb-3">Orders</h2>
-            <p className="text-muted text-sm mb-4">Track your orders and view order history.</p>
-            <Link href="/order-tracking" className="btn btn-secondary">Track an order</Link>
+          <div className="surface p-6 overflow-x-auto">
+            <div className="flex items-center justify-between gap-4 mb-4">
+              <h2 className="font-semibold">Order history</h2>
+              <Link href="/order-tracking" className="text-sm text-accent-2 hover:text-accent">Track by order #</Link>
+            </div>
+            {orders.length === 0 ? (
+              <p className="text-muted text-sm">No orders found for this account email yet.</p>
+            ) : (
+              <table className="w-full text-sm">
+                <thead><tr className="text-left text-muted border-b border-line">
+                  <th className="py-2 pr-3 font-medium">Order</th><th className="py-2 pr-3 font-medium">Date</th><th className="py-2 pr-3 font-medium">Total</th><th className="py-2 pr-3 font-medium">Status</th>
+                </tr></thead>
+                <tbody>
+                  {orders.map((o) => (
+                    <tr key={o.orderNumber} className="border-b border-line last:border-0">
+                      <td className="py-3 pr-3 font-medium">{o.orderNumber}<div className="text-xs text-muted font-normal">{o.items.length} item(s)</div></td>
+                      <td className="py-3 pr-3 text-muted">{new Date(o.createdAt).toLocaleDateString()}</td>
+                      <td className="py-3 pr-3">{formatPrice(o.total, o.currency)}</td>
+                      <td className="py-3 pr-3"><span className="badge badge-muted">{o.status}</span><div className="text-xs text-muted mt-1">{o.paymentStatus}</div></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
           </div>
         </div>
       </div>

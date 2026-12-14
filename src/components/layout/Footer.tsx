@@ -41,6 +41,8 @@ export function Footer() {
             <li><Link href="/about" className="hover:text-foreground transition-colors">About Us</Link></li>
             <li><Link href="/contact" className="hover:text-foreground transition-colors">Contact</Link></li>
             <li><Link href="/blog" className="hover:text-foreground transition-colors">VR Guides & Blog</Link></li>
+            <li><Link href="/blog/meta-quest-guides" className="hover:text-foreground transition-colors">Meta Quest Guides</Link></li>
+            <li><Link href="/blog/vr-troubleshooting" className="hover:text-foreground transition-colors">Troubleshooting</Link></li>
             <li><Link href="/faq" className="hover:text-foreground transition-colors">FAQ</Link></li>
             <li><Link href="/order-tracking" className="hover:text-foreground transition-colors">Order Tracking</Link></li>
           </ul>
@@ -52,6 +54,7 @@ export function Footer() {
             <li><Link href="/shipping-policy" className="hover:text-foreground transition-colors">Shipping Policy</Link></li>
             <li><Link href="/returns-policy" className="hover:text-foreground transition-colors">Returns & Refunds</Link></li>
             <li><Link href="/warranty-policy" className="hover:text-foreground transition-colors">Warranty Policy</Link></li>
+            <li><Link href="/affiliate-disclosure" className="hover:text-foreground transition-colors">Affiliate Disclosure</Link></li>
             <li><Link href="/privacy-policy" className="hover:text-foreground transition-colors">Privacy Policy</Link></li>
             <li><Link href="/terms" className="hover:text-foreground transition-colors">Terms & Conditions</Link></li>
           </ul>

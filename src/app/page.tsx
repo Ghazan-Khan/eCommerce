@@ -3,7 +3,6 @@ import { ArrowRight, ShieldCheck, Truck, BadgeCheck, Headset, Lock, Star, Chevro
 import { ProductCard } from "@/components/store/ProductCard";
 import { getBestSellers, getNewArrivals } from "@/lib/catalog";
 import { categories } from "@/data/catalog";
-import { site } from "@/lib/site";
 
 export default function Home() {
   const best = getBestSellers();
@@ -198,7 +197,7 @@ export default function Home() {
             {[
               { title: "Clear product information", text: "Honest descriptions, visible compatibility, and practical specs so you know what you're buying." },
               { title: "Secure checkout", text: "Encrypted connections and trusted payment options. We never store full card details on our servers." },
-              { title: "Transparent policies", text: "Shipping, returns, and warranty terms are published plainly — no surprises after purchase." },
+              { title: "Transparent policies", text: "Shipping, returns, and warranty terms are published plainly ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â no surprises after purchase." },
               { title: "Responsive support", text: "Questions about fit or setup? Our team helps you choose the right accessory." },
             ].map((item) => (
               <div key={item.title} className="surface p-6">
@@ -213,27 +212,67 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Reviews / trust note (no fake reviews) */}
-      <section className="section-pad">
-        <div className="container-shell grid lg:grid-cols-2 gap-10 items-start">
+      {/* Featured products */}
+      <section className="container-shell py-16 md:py-20 border-t border-line">
+        <div className="flex items-end justify-between gap-6 mb-10">
           <div>
-            <p className="eyebrow mb-3">Customer feedback</p>
-            <h2 className="section-title mb-4">Real reviews, when they&apos;re real.</h2>
-            <p className="text-muted leading-relaxed max-w-xl mb-6">
-              We don&apos;t publish fabricated testimonials. As orders are fulfilled, verified customer reviews will appear on product pages. If you&apos;ve purchased from us, we&apos;d love your honest feedback.
-            </p>
-            <Link href="/contact" className="btn btn-secondary">Get in touch</Link>
+            <p className="eyebrow mb-3">Featured picks</p>
+            <h2 className="section-title">Built for better VR sessions.</h2>
+            <p className="text-muted mt-3 max-w-2xl">A curated selection of comfort, power, and protection upgrades chosen for everyday Meta Quest play.</p>
           </div>
-          <div className="surface p-8">
-            <p className="text-sm font-semibold text-accent-2 mb-3">Our commitment</p>
-            <blockquote className="text-lg leading-relaxed text-zinc-200 mb-4">
-              &ldquo;We&apos;d rather earn trust with clear compatibility info, fair policies, and responsive support than fill a page with made-up quotes.&rdquo;
-            </blockquote>
-            <p className="text-sm text-muted">— {site.name} team</p>
-            <div className="mt-6 pt-6 border-t border-line grid grid-cols-3 gap-4 text-center">
-              <div><p className="text-2xl font-semibold text-foreground">100%</p><p className="text-xs text-muted mt-1">Genuine products focus</p></div>
-              <div><p className="text-2xl font-semibold text-foreground">PKR</p><p className="text-xs text-muted mt-1">Local pricing clarity</p></div>
-              <div><p className="text-2xl font-semibold text-foreground">Real</p><p className="text-xs text-muted mt-1">Verified reviews only</p></div>
+          <Link href="/shop" className="btn btn-secondary hidden sm:inline-flex">Browse all</Link>
+        </div>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+          {newest.map((p) => <ProductCard key={'f-'+p.id} product={p} />)}
+        </div>
+      </section>
+
+      {/* Latest articles */}
+      <section className="container-shell py-16 md:py-20 border-t border-line">
+        <div className="flex items-end justify-between gap-6 mb-10">
+          <div>
+            <p className="eyebrow mb-3">Learn</p>
+            <h2 className="section-title">Latest VR guides.</h2>
+            <p className="text-muted mt-3">Practical advice for setup, comfort, and choosing the right accessories.</p>
+          </div>
+          <Link href="/blog" className="btn btn-secondary hidden sm:inline-flex">View all articles</Link>
+        </div>
+        <div className="grid md:grid-cols-2 gap-6">
+          {[{slug:'best-meta-quest-3-accessories-2026',cat:'Meta Quest Guides',title:'Best Meta Quest 3 Accessories to Upgrade Comfort and Play',excerpt:'The upgrades that make the biggest difference: comfort, battery, protection, and control.',img:'https://images.unsplash.com/photo-1593508512255-86ab42a8e620?auto=format&fit=crop&w=1200&q=80'},{slug:'quest-3-vs-quest-3s-accessories',cat:'VR Buying Guides',title:'Quest 3 vs Quest 3S: Which Accessories Fit and What to Buy First',excerpt:'Understand compatibility and the smartest first upgrades for each headset.',img:'https://images.unsplash.com/photo-1622979135225-d2ba269cf1ac?auto=format&fit=crop&w=1200&q=80'}].map(a => (
+            <article key={a.slug} className="surface overflow-hidden group">
+              <Link href={'/blog/'+a.slug} className="block aspect-[16/9] bg-[#16161b] overflow-hidden">
+                <img src={a.img} alt={a.title} className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500" loading="lazy" />
+              </Link>
+              <div className="p-6">
+                <p className="text-xs uppercase tracking-[0.14em] text-accent-2 mb-2">{a.cat}</p>
+                <h2 className="text-xl font-semibold leading-snug mb-2"><Link href={'/blog/'+a.slug} className="hover:text-accent-2 transition-colors">{a.title}</Link></h2>
+                <p className="text-muted text-sm leading-relaxed">{a.excerpt}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* Reviews / trust note (no fake reviews) */}
+      <section className="container-shell py-16 md:py-20 border-t border-line">
+        <div className="grid md:grid-cols-2 gap-8 items-end">
+          <div>
+            <p className="eyebrow mb-3">Trust, not hype</p>
+            <h2 className="section-title mb-4">Real reviews, when they&apos;re real.</h2>
+            <p className="text-muted leading-relaxed max-w-xl">
+              We don&apos;t publish fabricated testimonials. As orders are fulfilled, verified customer reviews will appear on product pages. Until then, we focus on clear specs, compatibility, and support.
+            </p>
+          </div>
+          <div className="surface p-6 md:p-8">
+            <div className="flex items-center gap-1 text-accent mb-3" aria-label="Quality commitment">
+              {[1,2,3,4,5].map((i) => <Star key={i} size={18} fill="currentColor" />)}
+            </div>
+            <p className="font-medium mb-2">Our commitment</p>
+            <p className="text-sm text-muted leading-relaxed">Accurate product information, responsive support, and a clear returns process. If something isn&apos;t right, we&apos;ll help you fix it.</p>
+            <div className="mt-5 grid grid-cols-3 gap-4 text-center">
+              <div><p className="text-2xl font-semibold text-foreground">Real</p><p className="text-xs text-muted">product data</p></div>
+              <div><p className="text-2xl font-semibold text-foreground">Secure</p><p className="text-xs text-muted">checkout</p></div>
+              <div><p className="text-2xl font-semibold text-foreground">Local</p><p className="text-xs text-muted">support</p></div>
             </div>
           </div>
         </div>
